@@ -402,6 +402,11 @@ html:not(.js) .qa-body{grid-template-rows:1fr;visibility:visible}
 .foot h3{color:var(--lit);margin-block-end:8px}
 .foot-cols :is(nav,div) a{display:block;width:max-content;max-width:100%;padding-block:4px;color:var(--soft)}
 .foot-cols a:hover{color:var(--text)}
+.social{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-block-start:30px}
+.social :is(a,span){width:50px;height:50px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:var(--lit);transition:color .3s,background-color .3s,border-color .3s}
+.social svg{width:21px;height:21px}
+.social a:hover{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+.social .off{border-style:dashed;opacity:.45}
 .disclaimer{margin-block-start:44px;padding-block-start:22px;border-block-start:1px solid var(--line);font-size:calc(.96rem*var(--kb))}
 
 /* العودة لأعلى: ميزان يميل مع التمرير ويعتدل عند التوقف */
@@ -494,6 +499,8 @@ html:not(.js) .qa-body{grid-template-rows:1fr;visibility:visible}
   .foot{padding-block-end:96px}
   .foot-cols{grid-template-columns:1fr 1fr;grid-auto-flow:row;gap:30px 20px}
   .foot-brand{grid-column:1/-1}
+  .social{gap:8px;justify-content:flex-start}
+  .social :is(a,span){width:46px;height:46px}
   .to-top{width:54px;height:54px;bottom:16px;inset-inline-end:16px}
   .quick{position:fixed;inset-inline:0;bottom:0;z-index:35;display:flex;gap:1px;background:var(--ink);translate:0 110%;transition:translate .45s var(--ease)}
   .quick.is-up{translate:0 0}
