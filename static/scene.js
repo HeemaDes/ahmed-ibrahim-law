@@ -130,7 +130,7 @@ if(uKind==5){vec4 t=texture(uA,vU);if(t.a<.03)discard;al=t.a;}
 if(uKind==6){vec4 t=texture(uA,vU);float y=1.-vU.y,s=uRough;glow=pow(t.rgb,vec3(2.2))*uCol*mix(.16,1.,smoothstep(s+.03,s-.03,y));
 glow+=vec3(1.,.72,.40)*1.3*exp(-abs(y-s)*46.)*step(.005,s)*step(s,.995);col=vec3(.01);rough=.06;}
 if(uKind>14){float s=(vO.x*.8+vO.y*.55-uMetal)*10.;glow=vec3(1.,.80,.50)*exp(-s*s)*1.2;metal=uKind==15?1.:0.;}
-if(uKind==7){vec4 t=gl_FrontFacing?texture(uA,vU):texture(uB,vec2(1.-vU.x,vU.y));col=pow(t.rgb,vec3(2.2));rough=.8;}
+if(uKind==7){vec4 t=gl_FrontFacing?texture(uA,vU):texture(uB,vec2(1.-vU.x,vU.y));col=pow(t.rgb,vec3(2.2));if(uCol.z<1.)col*=1.-uCol.z*(1.-smoothstep(uCol.x-uCol.y*.3,uCol.x+uCol.y,vU.x));rough=.8;}
 if(uKind==14){vec2 q=vP.xy;float row=floor(q.y/.95);vec2 b=vec2(fract(q.x/2.3+.5*mod(row,2.))*2.3,fract(q.y/.95)*.95);
 float j=max(smoothstep(.035,.0,min(b.x,2.3-b.x)),smoothstep(.035,.0,min(b.y,.95-b.y)));float g=exp(-q.x*q.x/60.-(q.y-1.9)*(q.y-1.9)/9.);
 vec3 c=vec3(.215,.122,.064)*g*(1.-.4*j)*(.9+.12*h3(vec3(floor(q.x/2.3+.5*mod(row,2.)),row,3.))+.12*ns(vec3(q*3.,row)))*uMood*uAlpha;o=vec4(c,c.r);return;}
@@ -790,14 +790,13 @@ o=vec4(tone(c)*al,1.)*vec4(1,1,1,al)*uAlpha;}`;
     // شكل الورقة المستقرة: ترتفع عند الكعب ثم تنحدر بهدوء
     const rest = (q) => [q * W * .985, .2 * (1 - Math.exp(-7 * q)) * (1 - .42 * q)];
     const sheet = () => { const g = new Geo(), id = []; for (let k = 0; k <= N; k++) id.push([0, 1].map((r) => g.vert([0, 0, 0], [0, 1, 0], k / N, r))); for (let k = 0; k < N; k++) g.quad(id[k][0], id[k][1], id[k + 1][1], id[k + 1][0]); return g; };
-    const shape = (buf, phi, lift) => {
-      // phi: ٠ = على اليمين، π = على اليسار
-      const pts = []; let x = 0, y = 0; const s = Math.sin(phi), w = Math.min(1, s * 1.6);
-      for (let k = 0; k <= N; k++) {
-        const q = k / N, r = rest(q), f = phi < PI / 2 ? [r[0], r[1]] : [-r[0], r[1]];
-        pts.push([f[0] * (1 - w) + x * w, (f[1] + lift) * (1 - w) + (y + .06 + lift) * w]);
-        const th = phi + s * .75 * (q - .35) * (phi < PI / 2 ? -1 : -1); x += Math.cos(th) * W * .985 / N; y += Math.sin(th) * W * .985 / N;
-      }
+    // ميل كل جزء من الورقة المستقرة وطوله. الورقة الطائرة تنتقل بين ميلها على اليسار وميلها على اليمين،
+    // فلا تتمدد ولا تنزل تحت الصفحة التي تحتها في أي لحظة
+    const bits = Array.from({ length: N }, (_, k) => { const a = rest(k / N), b = rest((k + 1) / N); return [Math.hypot(b[0] - a[0], b[1] - a[1]), Math.atan2(b[1] - a[1], b[0] - a[0])]; });
+    const shape = (buf, t, lift) => {
+      // t: ٠ = على اليسار، ١ = على اليمين. طرف الورقة يسبق كعبها عند الرفع ويتأخر عنه عند النزول
+      const pts = [[0, lift]], curl = .3 * Math.sin(PI * t) * (Math.cos(PI * t) + .35); let x = 0, y = lift;
+      bits.forEach(([len, a], k) => { const th = PI - a + (2 * a - PI) * ease(clamp(t + curl * ((k + .5) / N - .5))); x += Math.cos(th) * len; y += Math.sin(th) * len; pts.push([x, y]); });
       let o = 0;
       for (let k = 0; k <= N; k++) {
         const A = pts[Math.max(0, k - 1)], B = pts[Math.min(N, k + 1)], t = norm([B[0] - A[0], B[1] - A[1], 0]);
@@ -805,9 +804,9 @@ o=vec4(tone(c)*al,1.)*vec4(1,1,1,al)*uAlpha;}`;
       }
       return buf;
     };
-    const mkSheet = (phi, lift) => { const g = sheet(); g.v = [...shape(new Array(g.v.length), phi, lift)]; return g; };
-    const mR = st.mesh(mkSheet(0, .012)), mL = st.mesh(mkSheet(PI, .012));
-    const flying = Array.from({ length: leaves }, () => ({ m: st.mesh(sheet(), true), b: new Float32Array((N + 1) * 16) }));
+    const mkSheet = (t, lift) => { const g = sheet(); g.v = [...shape(new Array(g.v.length), t, lift)]; return g; };
+    const mR = st.mesh(mkSheet(1, .012)), mL = st.mesh(mkSheet(0, .012));
+    const mFly = st.mesh(sheet(), true), sheetV = new Float32Array((N + 1) * 16);
     const block = new Geo();
     for (const s of [-1, 1]) for (const z of [-1, 1]) { const id = []; for (let k = 0; k <= N; k++) { const [x, y] = rest(k / N); id.push([block.vert([s * x, 0, z * H / 2 * .995], [0, 0, z]), block.vert([s * x, y + .008, z * H / 2 * .995], [0, 0, z])]); } for (let k = 0; k < N; k++) block.quad(id[k][0], id[k][1], id[k + 1][1], id[k + 1][0]); }
     for (const s of [-1, 1]) { const [x, y] = rest(1), n = [s, 0, 0], h = H / 2 * .995; block.quad(block.vert([s * x, 0, -h], n), block.vert([s * x, y + .008, -h], n), block.vert([s * x, y + .008, h], n), block.vert([s * x, 0, h], n)); }
@@ -816,11 +815,10 @@ o=vec4(tone(c)*al,1.)*vec4(1,1,1,al)*uAlpha;}`;
     const mTape = st.mesh(new Geo().add(rbox(.07, .006, .62, .002), X(T(.1, -.012, H / 2 + .3), RX(.06)))), mPlane = st.mesh(plane(1, 1));
     let goal = 0, now = 0, yaw = 0, yawT = 0;
     return {
-      progress(p) { goal = clamp(p) * leaves; if (!st.on) { now = goal; st.once(); } else st.wake(); },
       next() { goal = goal >= leaves - .01 ? 0 : Math.min(leaves, Math.floor(goal + .001) + 1); st.on ? st.wake() : (now = goal, st.once()); },
       point(x) { yawT = x * .22; st.wake(); },
       still() { now = goal; yaw = yawT = 0; },
-      sim(dt) { now += clamp((goal - now) * 4, -1.15, 1.15) * dt; yaw += (yawT - yaw) * Math.min(1, dt * 3); },
+      sim(dt) { const v = (Math.abs(goal - now) > 1 ? 1.5 : .85) * dt; now += clamp(goal - now, -v, v); yaw += (yawT - yaw) * Math.min(1, dt * 3); },
       idle: () => Math.abs(goal - now) < .002 && Math.abs(yaw - yawT) < .002,
       frame(asp) { const d = (asp < 1.35 ? 5.75 * 1.35 / asp : 5.75) / st.css("--zoom", 1); st.camera([Math.sin(yaw - .12) * d * .62, d * .72, Math.cos(yaw - .12) * d * .69], [0, .02, .06], .52); },
       paint() {
@@ -829,11 +827,12 @@ o=vec4(tone(c)*al,1.)*vec4(1,1,1,al)*uAlpha;}`;
         // الكتاب العربي يُقلب من اليسار إلى اليمين
         const done = Math.floor(now + 1e-4), top = Math.min(leaves, done);
         const right = at(2 * top - 1), leftK = Math.min(leaves, Math.ceil(now - 1e-4)) * 2;
-        st.draw(mR, I, { kind: 7, a: right }); st.draw(mL, I, { kind: 7, a: blank, b: at(leftK) });
-        flying.forEach((f, k) => {
-          const q = clamp(now - k); if (q <= 0 || q >= 1) return;
-          st.update(f.m, shape(f.b, PI * (1 - ease(q)), .02)); st.draw(f.m, I, { kind: 7, a: at(2 * k + 1), b: at(2 * k) });
-        });
+        const k = Math.floor(now), q = now - k, up = q > 1e-4 && q < 1 - 1e-4;
+        let tip = 0, far = 1, dark = 0;
+        if (up) { const v = shape(sheetV, q, .017), o = N * 16; tip = v[o] / W; far = .05 + .3 * v[o + 1]; dark = .5; st.update(mFly, v); }
+        // ظل الورقة المرفوعة على الصفحتين تحتها، يضيق كلما اقتربت
+        st.draw(mR, I, { kind: 7, a: right, col: [tip, far, dark] }); st.draw(mL, I, { kind: 7, a: blank, b: at(leftK), col: [-tip, far, dark] });
+        if (up) st.draw(mFly, I, { kind: 7, a: at(2 * k + 1), b: at(2 * k) });
       },
     };
   }

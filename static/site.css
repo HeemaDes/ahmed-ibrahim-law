@@ -174,12 +174,15 @@ html:not([data-motion=full]) .ticker{overflow-x:auto;scrollbar-width:none}
 .model-book canvas{inset:-15%;width:130%;height:130%;--zoom:.77;pointer-events:none}
 .about-book{text-align:center}
 .turn{background-size:100% 1px;padding-block:6px}
+.about-text{text-align:center}
+.about-text :is(h2,p){text-wrap:balance}
 .about-text p{color:var(--soft);font-size:calc(1.13rem*var(--kb));margin-block-start:16px}
 .blocks{display:grid;grid-template-columns:repeat(3,1fr);margin-block-start:40px;border-block-start:1px solid var(--line)}
-.blocks li{padding:20px 20px 0;border-inline-start:1px solid var(--line)}
-.blocks li:first-child{padding-inline-start:0;border:0}
+.blocks li{padding:20px 10px 0;border-inline-start:1px solid var(--line)}
+.blocks li:first-child{border:0}
 .blocks h3{color:var(--lit)}
-.about-text .blocks p{font-size:calc(1rem*var(--kb));line-height:1.8;margin-block-start:4px}
+/* السطور كما كُتبت في المحتوى، والكشيدة (ـ) تساوي بين أطوالها */
+.about-text .blocks p{font-size:calc(1rem*var(--kb));line-height:1.8;margin-block-start:4px;white-space:pre-line}
 
 /* الخدمات */
 .areas{background:var(--dusk);border-block:1px solid var(--line)}
@@ -202,52 +205,21 @@ html:not([data-motion=full]) .ticker{overflow-x:auto;scrollbar-width:none}
 
 /* خطوات العمل + ملف القضية */
 .process{background:linear-gradient(170deg,color-mix(in srgb,var(--brown) 72%,var(--deep)),var(--deep) 62%,var(--dusk));overflow:hidden}
-.bench{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);align-items:center;gap:20px}
-.bench .head{margin:0}
-.model-file{aspect-ratio:1.36;margin-block:-64px -20px;cursor:pointer}
+/* العنوان، ثم ملف القضية في المنتصف، ثم الخطوات على خط واحد من اليمين إلى الشمال */
+.steps-grid{text-align:center}
+.steps-grid .head{position:relative;z-index:1;margin:0}
+.steps-grid .lead{margin-inline:auto}
+.model-file{width:min(100%,600px);aspect-ratio:1.62;margin:6px auto 0;cursor:pointer}
 /* مساحة الرسم أوسع من مكان الملف حتى يذوب ظله في الخلفية ولا يُقص القلم */
-.model-file canvas{inset:-16% -24%;width:148%;height:132%;--zoom:.62;pointer-events:none}
-.bench .head{position:relative;z-index:1}
-
-/* درج المحكمة: كل خطوة درجة، والنور يصعد من القائمة إلى النائمة */
-.stairs{--rise:clamp(26px,3.3vw,46px);--dark:color-mix(in srgb,var(--deep) 78%,#000);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));row-gap:46px;position:relative;z-index:1;margin-block-start:-44px;padding-block-end:12px}
-.stairs::after{content:"";position:absolute;inset:auto -16px 0;height:12px;background:linear-gradient(color-mix(in srgb,var(--brown) 60%,var(--accent)),var(--dark));border-radius:2px}
-.stairs li{--go:calc(.55s + var(--k)*.8s);display:flex;flex-direction:column;margin-block-start:calc((var(--n) - 1 - var(--i))*var(--rise))}
-.mark{padding-inline-start:30px;line-height:0}
-.mark .ico{width:calc(66px*var(--ki));height:calc(66px*var(--ki));stroke-width:calc(1.5*var(--kw));margin-block-end:3px}
-.stone{flex:1;position:relative;padding:42px 28px 38px;background:linear-gradient(90deg,transparent 72%,#0003),linear-gradient(178deg,color-mix(in srgb,var(--brown) 82%,var(--accent) 7%),color-mix(in srgb,var(--brown) 50%,var(--deep)) 46%,var(--dark))}
-/* النائمة: حافة حجرية بارزة، وخط ذهبي يمتد عليها */
-.stone::before{content:"";position:absolute;inset:0 -9px auto 0;height:15px;border-radius:0 3px 3px 0;background:linear-gradient(var(--lit),var(--lit)) 100% 0/100% 2px no-repeat,linear-gradient(color-mix(in srgb,var(--brown) 58%,var(--accent)),color-mix(in srgb,var(--brown) 88%,#000));box-shadow:0 10px 14px -6px #000a;z-index:1}
-/* القائمة */
-.stone::after{content:"";position:absolute;inset-inline-start:0;top:15px;width:2px;height:calc(var(--rise) - 15px);background:linear-gradient(var(--lit),var(--accent));transform-origin:50% 100%}
-.stairs li:first-child .stone::after{height:calc(100% - 15px)}
-/* رقم الخطوة: لوحة نحاس معلقة بسلسلتين، كأرقام قاعات المحكمة */
-.num{--plate:58px;position:absolute;inset-inline-end:26px;top:14px;width:var(--plate);padding-block-start:19px;transform-origin:50% 0}
-.num::before,.num::after{content:"";position:absolute;top:0;inset-inline-start:10px;width:6px;height:22px;background:radial-gradient(closest-side,transparent 42%,var(--lit) 52% 82%,transparent 92%) 0 0/6px 7.300px}
-.num::after{inset-inline:auto 10px}
-.num b{position:relative;display:grid;place-items:center;height:calc(var(--plate)*.92);background:radial-gradient(90% 70% at 30% 12%,#fff3d966,transparent),var(--metal);border-radius:4px;outline:1px solid #4a290f99;outline-offset:-5px;box-shadow:0 10px 16px -6px #000c,0 1px 2px #0009,inset 0 1px 0 #ffeccbaa,inset 0 -1px 0 #3b1f0a88;font:700 calc(var(--plate)*.66)/1 var(--f-head);color:#241206;text-shadow:0 1px 0 #ffe9c4b3,0 -1px 0 #3b1f0a55}
-@keyframes hang{0%{opacity:0;translate:0 -18px;rotate:-15deg}16%{opacity:1;translate:0 0}34%{rotate:10deg}54%{rotate:-6deg}74%{rotate:3deg}90%{rotate:-1deg}100%{opacity:1;translate:0 0;rotate:0deg}}
-@keyframes pendulum{0%,100%{rotate:0deg}18%{rotate:9deg}42%{rotate:-6deg}66%{rotate:3deg}84%{rotate:-1deg}}
-.stairs h3{font-size:calc(1.55rem*var(--kh))}
-/* على الشاشات الواسعة: اللوحة على خط الأيقونة فوق سطح الدرجة، معلقة من مسمار نحاسي */
-@media (min-width:761px){
-  .num{--plate:54px;inset-inline:auto 28px;top:auto;bottom:calc(100% + 11px + (var(--ki) - 1)*33px);padding-block-start:21px;transform-origin:50% 5px}
-  .num::before,.num::after{inset-inline:calc(50% - 3px) auto;top:4px;height:25px;transform-origin:50% 0;rotate:42deg}
-  .num::after{rotate:-42deg}
-  .num b::before{content:"";position:absolute;top:-21px;left:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9c4,#a06c34 70%);box-shadow:0 2px 4px #000a}
-}
-.stairs p{color:color-mix(in srgb,var(--paper) 90%,#fff);line-height:1.85;margin-block-start:9px}
-.js .stairs li{opacity:0;translate:0 34px}
-.js .stairs.is-in li{opacity:1;translate:0 0;transition:opacity .7s,translate .9s var(--ease);transition-delay:calc(var(--k)*110ms)}
-.js .stone::before{background-size:0 2px,auto}
-.js .stone::after{scale:1 0}
-.js .mark .ico{opacity:0;translate:0 -16px}
-.js .num{opacity:0}
-.js .is-in .stone::after{scale:1 1;transition:scale .34s linear var(--go)}
-.js .is-in .stone::before{background-size:100% 2px,auto;transition:background-size .5s linear calc(var(--go) + .3s)}
-.js .is-in .mark .ico{opacity:1;translate:0 0;transition:opacity .4s,translate .6s cubic-bezier(.3,1.5,.5,1);transition-delay:calc(var(--go) + .3s)}
-.js .is-in .num{opacity:1;animation:hang 2.1s ease-in-out calc(var(--go) + .4s) backwards}
-.js .stairs .done:hover .num{animation:pendulum 1.700s ease-in-out}
+.model-file canvas{inset:-16% -24%;width:148%;height:132%;--zoom:.86;pointer-events:none}
+.steps{position:relative;z-index:1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-block-start:14px}
+.step-no{display:flex;align-items:center;gap:18px;font:700 calc(1.3rem*var(--kh))/1.5 var(--f-head);color:var(--lit)}
+.step-no::before,.step-no::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--accent) 62%,transparent)}
+.steps li:first-child .step-no::before{background:linear-gradient(to left,transparent,color-mix(in srgb,var(--accent) 62%,transparent))}
+.steps li:last-child .step-no::after{background:linear-gradient(to right,transparent,color-mix(in srgb,var(--accent) 62%,transparent))}
+.steps li>div{padding:14px 8px 0}
+.steps h3{font-size:calc(1.85rem*var(--kh))}
+.steps p{color:color-mix(in srgb,var(--paper) 88%,var(--brown));margin-block-start:6px;white-space:pre-line;text-wrap:balance}
 
 /* من يتولى القضية */
 .lawyer{background:var(--night)}
@@ -256,11 +228,12 @@ html:not([data-motion=full]) .ticker{overflow-x:auto;scrollbar-width:none}
 .signature{position:relative;width:max-content;max-width:100%;margin-block-start:24px;font:400 calc(clamp(1.85rem,3.9vw,3.3rem)*var(--ks))/1.7 var(--f-sign);color:var(--lit)}
 .signature span{display:block;padding-inline:8px}
 .signature img{height:96px;width:auto}
-.nib{position:absolute;width:46px;height:46px;bottom:28%;right:0;translate:20% 0;fill:var(--accent);stroke:var(--ink);stroke-width:1.500;opacity:0;scale:-1 1}
-.js .signature span{clip-path:inset(-20% 0 -20% 100%)}
-.js .signature.is-in span{clip-path:inset(-20% -5% -20% -5%);transition:clip-path 2.6s cubic-bezier(.45,.1,.4,1) .2s}
-.js .signature.is-in .nib{animation:write 3.1s cubic-bezier(.45,.1,.4,1) .2s both}
-@keyframes write{0%{right:0;opacity:0}6%{opacity:1}20%{bottom:40%}34%{bottom:22%}48%{bottom:42%}62%{bottom:24%}76%{bottom:38%}84%{right:calc(100% - 30px);opacity:1;bottom:28%}100%{right:calc(100% + 6px);opacity:0;bottom:44%}}
+/* القلم والحبر تحركهما site.js معًا: الحبر يظهر من تحت سن القلم */
+.nib,.signature canvas{position:absolute;left:0;top:0;pointer-events:none}
+.nib{z-index:1;width:46px;height:46px;fill:var(--accent);stroke:var(--ink);stroke-width:1.5;opacity:0;transition:opacity .45s}
+.signature.is-writing .nib{opacity:1}
+.js .signature span{opacity:0}
+.js .signature.is-in span{opacity:1}
 .facts{margin-block-start:26px;border-block-start:1px solid var(--line)}
 .facts div{display:flex;gap:20px;padding-block:11px;border-block-end:1px solid var(--line)}
 .facts dt{flex:0 0 8.500em;color:var(--lit)}
@@ -289,34 +262,6 @@ html:not([data-motion=full]) .ticker{overflow-x:auto;scrollbar-width:none}
 .has-pic .plaque{position:absolute;bottom:26px;inset-inline:0;margin-inline:auto;width:min(340px,86%);padding:22px 26px 18px}
 .has-pic .plaque .ico{display:none}
 .has-pic .plaque strong{font-size:calc(2rem*var(--kh))}
-
-/* صيغ التعاقد: ورقتا عقد وختم شمع */
-.engage{background:linear-gradient(180deg,var(--deep),var(--dusk));border-block:1px solid var(--line)}
-.deeds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:30px;align-items:stretch}
-.deed{position:relative;display:flex;flex-direction:column;padding:46px 46px 38px;color:var(--ink);background:linear-gradient(175deg,color-mix(in srgb,var(--paper) 78%,#fff),var(--paper) 70%,color-mix(in srgb,var(--paper) 90%,var(--brown)));box-shadow:0 34px 60px -34px #000,0 2px 0 color-mix(in srgb,var(--paper) 70%,var(--brown));border-radius:2px}
-.deed::before{content:"";position:absolute;inset:13px;border:1px solid color-mix(in srgb,var(--brown) 55%,transparent);outline:1px solid color-mix(in srgb,var(--brown) 28%,transparent);outline-offset:-5px;pointer-events:none}
-.deed header{text-align:center;padding-block-end:20px;border-block-end:1px solid color-mix(in srgb,var(--brown) 40%,transparent)}
-.deed small{color:var(--brown);font-weight:700;font-size:calc(1rem*var(--kb))}
-.deed h3{font-size:calc(clamp(1.75rem,2.7vw,2.2rem)*var(--kh))}
-.deed>ul{margin-block:20px}
-.deed>ul li{padding-inline-start:26px;position:relative}
-.deed>ul li::before{content:"";position:absolute;inset-inline-start:2px;top:.98em;width:13px;height:1.500px;background:var(--brown)}
-.deed legend{font:700 calc(1.3rem*var(--kh))/1.6 var(--f-head);color:var(--brown);padding:0}
-.deed label{display:flex;align-items:center;gap:15px;min-height:48px;border-block-end:1px dashed color-mix(in srgb,var(--brown) 38%,transparent);cursor:pointer}
-.deed input{position:absolute;opacity:0;width:1px;height:1px}
-.deed label i{position:relative;width:22px;height:22px;border:1.500px solid var(--brown);flex:none;background:color-mix(in srgb,var(--paper) 50%,#fff)}
-.deed label svg{position:absolute;inset:-7px -7px 1px 0;width:30px;height:30px;fill:none;stroke:color-mix(in srgb,var(--brown) 75%,#000);stroke-width:2.800;stroke-linecap:round;overflow:visible}
-.deed label path{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .35s ease-out,opacity .1s}
-.deed input:checked+i path{stroke-dashoffset:0;opacity:1}
-.deed input:focus-visible+i{outline:2px solid var(--brown);outline-offset:3px}
-.deed footer{position:relative;margin-block-start:auto;padding-block-start:24px;display:grid;justify-items:start;gap:14px;padding-inline-end:120px}
-.deed footer p{font-size:calc(.98rem*var(--kb));color:color-mix(in srgb,var(--ink) 82%,var(--paper))}
-.btn-ink{background:var(--ink);color:var(--paper)}
-.btn-ink:hover{background:color-mix(in srgb,var(--brown) 70%,var(--ink));box-shadow:none}
-.wax{position:absolute;inset-inline-end:0;bottom:-6px;width:98px;height:98px;display:grid;place-items:center;border-radius:47% 53% 50% 50%/52% 48% 54% 46%;background:radial-gradient(circle at 36% 30%,#a8402e,#6d1b12 52%,#430d08);box-shadow:0 7px 14px -4px #2a0a05b3,inset 0 2px 3px #e58a72a6,inset 0 -4px 7px #2a0503;opacity:0;scale:1.900;rotate:-26deg;transition:opacity .2s,scale .2s}
-.wax::before{content:"";position:absolute;inset:13px;border-radius:50%;box-shadow:inset 0 2px 5px #2a0503cc,0 1px 1px #d57b637a}
-.wax .ico{width:44px;height:44px;stroke:#3a0b06;stroke-width:2;filter:drop-shadow(0 1px 0 #d67e688c)}
-.is-sealed .wax{opacity:1;scale:1;rotate:-9deg;transition:opacity .12s,scale .34s cubic-bezier(.5,0,.9,.4),rotate .34s}
 
 /* الأسئلة + رف كتب القانون */
 .faq{background:var(--night)}
@@ -361,6 +306,10 @@ html:not(.js) .qa-body{grid-template-rows:1fr;visibility:visible}
 .details dt{color:var(--lit);font-size:calc(.96rem*var(--kb));line-height:1.7}
 .details dd{font-size:calc(1.14rem*var(--kb))}
 .details a:hover{color:var(--lit)}
+/* التليفون داخل دائرة، ومنتصف الدائرة على منتصف الأرقام بالضبط */
+.call{display:inline-block;white-space:nowrap;font-size:calc(1.5rem*var(--kb));line-height:1.5}
+.call svg{box-sizing:border-box;width:2em;height:2em;padding:.4em;vertical-align:-.643em;margin-inline-end:.6em;border:1px solid var(--accent);border-radius:50%;fill:var(--lit);transition:background .4s,fill .4s}
+.call:hover svg{background:var(--accent);fill:var(--ink)}
 .map,.links a{text-decoration:underline;text-underline-offset:6px;text-decoration-color:var(--accent)}
 .links{display:flex;flex-wrap:wrap;gap:4px 20px}
 .court{width:calc(100% + clamp(26px,3.6vw,46px)*1.86);max-width:600px;align-self:center;flex:none;margin:auto 0 calc(clamp(26px,3.6vw,46px)*-1);padding-block-start:30px;fill:none;stroke:color-mix(in srgb,var(--lit) 58%,transparent);stroke-width:1.1;stroke-linejoin:round;stroke-linecap:round;overflow:visible}
@@ -434,15 +383,13 @@ html:not(.js) .qa-body{grid-template-rows:1fr;visibility:visible}
   .promises li{border-block-end:1px solid var(--line);margin-block-end:-1px}
   .about-grid,.faq-grid,.lawyer-grid{grid-template-columns:minmax(0,1fr)}
   .model-book{max-width:680px;margin-inline:auto}
-  .stairs{margin-block-start:-28px}
-  .mark{padding-inline-start:20px}
-  .stone{padding:38px 18px 30px}
-  .num{--plate:46px;inset-inline-end:20px;bottom:calc(100% + 15px + (var(--ki) - 1)*33px)}
-  .stairs h3{font-size:calc(1.35rem*var(--kh))}
 }
 @media (max-width:1340px){.model-scales canvas{--zoom:.86}}
 @media (max-width:1140px){.model-scales canvas{--zoom:.76}}
 @media (max-width:1000px){
+  .steps{grid-auto-flow:row;row-gap:28px;max-width:560px;margin-inline:auto}
+  .steps .step-no::before,.steps li:first-child .step-no::before{background:linear-gradient(to left,transparent,color-mix(in srgb,var(--accent) 62%,transparent))}
+  .steps .step-no::after,.steps li:last-child .step-no::after{background:linear-gradient(to right,transparent,color-mix(in srgb,var(--accent) 62%,transparent))}
   .hero{min-height:0;align-items:end;background:radial-gradient(90% 46% at 50% 24%,var(--card),var(--night))}
   .model-scales{inset-block-end:auto;height:min(112vw,54svh)}
   .model-scales canvas{--sx:0;--sy:.04;--zoom:.95;mask-image:linear-gradient(to top,transparent 2%,#000 24%)}
@@ -473,25 +420,17 @@ html:not(.js) .qa-body{grid-template-rows:1fr;visibility:visible}
   .blocks{grid-template-columns:minmax(0,1fr)}
   .blocks li,.blocks li:first-child{padding:16px 0;border:0;border-block-end:1px solid var(--line)}
   .switch{width:100%}.switch button{flex:1}
-  .cards{grid-template-columns:minmax(0,1fr)}
-  .bench{grid-template-columns:minmax(0,1fr)}
-  .model-file{margin-block:-10px 0}
+  .cards{grid-template-columns:minmax(0,1fr);gap:12px}
+  .card{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px;padding:20px 20px 14px}
+  .card .ico{width:calc(38px*var(--ki));height:calc(38px*var(--ki));margin:0}
+  .card h3{font-size:calc(1.42rem*var(--kh))}
+  .card>:is(p,ul,.textlink){grid-column:1/-1}
+  .card>p{margin-block:8px 4px}
+  .card .textlink{justify-self:start}
+  .model-file{aspect-ratio:1.36;margin-block:-6px 4px}
   .model-file canvas{--zoom:.68}
-  /* على الجوال: الدرج كما يراه النازل عليه، كل درجة أعرض من التي قبلها */
-  .stairs{--rise:18px;grid-template-columns:minmax(0,1fr);row-gap:0;margin-block-start:-8px}
-  .stairs::after{inset-inline:0 -8px}
-  .stairs li{position:relative;margin-block-start:0;margin-inline-end:calc((var(--n) - 1 - var(--i))*var(--rise))}
-  .mark{position:absolute;z-index:1;inset-inline-end:20px;top:29px;padding:0}
-  .mark .ico{width:42px;height:42px;stroke-width:1.8}
-  .stone{padding:36px 78px 26px 20px}
-  .stone::before{inset-inline:0 -7px;border-radius:3px 0 0 3px}
-  .stone::after,.stairs li:first-child .stone::after{inset-inline:auto 0;height:calc(100% - 15px);transform-origin:50% 0}
-  .num{inset-inline:18px auto;top:10px;bottom:auto}
-  .stairs h3{padding-inline-end:52px}
+  .steps h3{font-size:calc(1.5rem*var(--kh))}
   .door{min-height:350px;padding:44px 22px}
-  .deed{padding:38px 30px 30px}
-  .deed footer{padding-inline-end:0;padding-block-end:0}
-  .wax{width:84px;height:84px;bottom:66px;inset-inline-end:-6px}
   .books{height:236px}
   .shelf{padding-inline:14px;padding-block-start:52px}
   .tome span{font-size:calc(1rem*var(--kh))}
